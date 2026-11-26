@@ -661,7 +661,8 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
 
     const handlePlayVoice = useCallback((e: React.MouseEvent) => {
         e.stopPropagation();
-        if (!bilingual || !characterId) return;
+        const speechSource = bilingual ? bilingual.original : text;
+        if (!speechSource.trim() || !characterId) return;
         if (ttsState === "loading") return;
         if (ttsState === "playing" && audioRef.current) {
             const active = audioRef.current;
@@ -671,7 +672,7 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
             return;
         }
         setTtsState("loading");
-        synthesizeBilingualVoice(characterId, bilingual.original)
+        synthesizeBilingualVoice(characterId, speechSource)
             .then((dataUrl) => {
                 if (!mountedRef.current) return;
                 const audio = new Audio(dataUrl);
@@ -694,7 +695,7 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
             .catch(() => {
                 if (mountedRef.current) setTtsState("error");
             });
-    }, [bilingual, characterId, ttsState]);
+    }, [bilingual, text, characterId, ttsState]);
 
     const renderContent = (content: string, extraClass?: string) => {
         if (mode === "plain") return <PlainTextContent content={content} className={extraClass} />;
@@ -706,7 +707,28 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
     };
 
     if (!bilingual) {
-        return renderContent(text, className);
+        if (!characterId || !text.trim()) {
+            return renderContent(text, className);
+        }
+        return (
+            <div className={`chat-bilingual-block ${className ?? ""}`.trim()}>
+                <div className="chat-bilingual-section">
+                    {renderContent(text, "chat-bilingual-content")}
+                </div>
+                <div className="chat-bilingual-actions">
+                    <button
+                        type="button"
+                        className="chat-bilingual-voice-btn"
+                        data-state={ttsState}
+                        onClick={handlePlayVoice}
+                        title={ttsState === "error" ? "播放失败（请检查语音配置）" : ttsState === "playing" ? "停止播放" : "播放语音"}
+                        aria-label="播放语音"
+                    >
+                        {ttsState === "loading" ? "···" : ttsState === "playing" ? "■" : ttsState === "error" ? "!" : "♪"}
+                    </button>
+                </div>
+            </div>
+        );
     }
 
     return (
