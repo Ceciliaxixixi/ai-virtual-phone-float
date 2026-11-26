@@ -586,12 +586,19 @@ function PlainTextContent({ content, className }: { content: string; className?:
 const _bilingualVoiceAudioCache = new Map<string, string>();
 const _bilingualVoiceInFlight = new Map<string, Promise<string>>();
 
+const USER_SPEAKER_RE = /(?:^|[，。！？、\s：:])(?:你|我|user|玩家)(?:[“"「『]|(?:说|道|问|笑|轻声|低声|开口|回|答|喊|叫|喃喃|嘟囔|补充|打断|插嘴|附和|接着|冷笑|叹|摇摇头|点点头)?[：:]?\s*$)/i;
+
 function extractDialogueSegments(raw: string): string[] {
-    const matches = raw.match(/(?:“[^”\n]+”|"[^"\n]+"|「[^」\n]+」|『[^』\n]+』)/g);
-    if (!matches) return [];
-    return matches
-        .map(seg => seg.slice(1, -1).replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").trim())
-        .filter(Boolean);
+    const rx = /(?:“[^”\n]+”|"[^"\n]+"|「[^」\n]+」|『[^』\n]+』)/g;
+    const result: string[] = [];
+    let match: RegExpExecArray | null;
+    while ((match = rx.exec(raw)) !== null) {
+        const before = raw.slice(Math.max(0, match.index - 24), match.index);
+        if (USER_SPEAKER_RE.test(before)) continue;
+        const cleaned = match[0].slice(1, -1).replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").trim();
+        if (cleaned) result.push(cleaned);
+    }
+    return result;
 }
 
 function cleanDialogueForTts(raw: string): string {

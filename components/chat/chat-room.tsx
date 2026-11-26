@@ -5587,7 +5587,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                         <OfflineAssistantTextBlock
                                             text={offlineDisplay.assistantContent}
                                             defaultExpanded={session.collapseBilingualTranslation !== false ? false : true}
-                                            characterId={session.contactId}
+                                            characterId={session.contactId || session.participantIds?.[0]}
                                         />
                                     </div>
                                     {turn.summary.trim() && (
