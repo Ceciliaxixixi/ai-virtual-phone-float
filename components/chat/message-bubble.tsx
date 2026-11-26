@@ -586,7 +586,19 @@ function PlainTextContent({ content, className }: { content: string; className?:
 const _bilingualVoiceAudioCache = new Map<string, string>();
 const _bilingualVoiceInFlight = new Map<string, Promise<string>>();
 
+function extractDialogueSegments(raw: string): string[] {
+    const matches = raw.match(/(?:“[^”\n]+”|"[^"\n]+"|「[^」\n]+」|『[^』\n]+』)/g);
+    if (!matches) return [];
+    return matches
+        .map(seg => seg.slice(1, -1).replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").trim())
+        .filter(Boolean);
+}
+
 function cleanDialogueForTts(raw: string): string {
+    const dialogues = extractDialogueSegments(raw);
+    if (dialogues.length > 0) {
+        return dialogues.join(" ");
+    }
     return raw
         .replace(/^[“"「『\s]+|[”"」』\s]+$/g, "")
         .replace(/\*\*([^*]+)\*\*/g, "$1")
@@ -707,7 +719,8 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
     };
 
     if (!bilingual) {
-        if (!characterId || !text.trim()) {
+        const hasDialogue = Boolean(characterId && extractDialogueSegments(text).length > 0);
+        if (!hasDialogue) {
             return renderContent(text, className);
         }
         return (
@@ -724,7 +737,7 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
                         title={ttsState === "error" ? "播放失败（请检查语音配置）" : ttsState === "playing" ? "停止播放" : "播放语音"}
                         aria-label="播放语音"
                     >
-                        {ttsState === "loading" ? "···" : ttsState === "playing" ? "■" : ttsState === "error" ? "!" : "♪"}
+                        {ttsState === "loading" ? "···" : ttsState === "playing" ? "■" : ttsState === "error" ? "!" : "▶"}
                     </button>
                 </div>
             </div>
