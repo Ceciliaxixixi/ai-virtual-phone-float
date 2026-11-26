@@ -744,7 +744,7 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
                         title={ttsState === "error" ? "播放失败（请检查语音配置）" : ttsState === "playing" ? "停止播放" : "播放语音"}
                         aria-label="播放语音"
                     >
-                        {ttsState === "loading" ? "···" : ttsState === "playing" ? "■" : ttsState === "error" ? "!" : "▶"}
+                        {ttsState === "loading" ? "···" : ttsState === "playing" ? "■" : ttsState === "error" ? "!" : "▷"}
                     </button>
                 </div>
             </div>
@@ -768,7 +768,7 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
                 >
                     {expanded ? "收起中文" : "中文"}
                 </button>
-                {characterId && (
+                {characterId && !USER_SPEAKER_RE.test(bilingual.original) && (
                     <button
                         type="button"
                         className="chat-bilingual-voice-btn"
@@ -777,7 +777,7 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
                         title={ttsState === "error" ? "播放失败（请检查语音配置）" : ttsState === "playing" ? "停止播放" : "播放语音"}
                         aria-label="播放语音"
                     >
-                        {ttsState === "loading" ? "···" : ttsState === "playing" ? "■" : ttsState === "error" ? "!" : "♪"}
+                        {ttsState === "loading" ? "···" : ttsState === "playing" ? "■" : ttsState === "error" ? "!" : "▷"}
                     </button>
                 )}
             </div>
